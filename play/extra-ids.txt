@@ -1,0 +1,14 @@
+# Steam app IDs to always include, even if they miss the automatic review cut-off
+# (recent releases, niche picks). One per line; text after # is ignored.
+3768760   # 007 First Light
+2483190   # Forza Horizon 6
+2661300   # Grounded 2
+962130    # Grounded
+3405690   # EA SPORTS FC 26
+2929250   # over the hill
+2807960   # Battlefield 6
+1941540   # Mafia: The Old Country
+1215940   # Forever Ago
+894020    # Death's Door
+3407390   # ENDLESS Legend 2
+3949040   # RV There Yet?

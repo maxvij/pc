@@ -1,6 +1,6 @@
 # whatto.play
 
-Tell it what you like, and it ranks 1,000+ Steam games by how well they fit. Static site, no build step, no sign-up; everything you enter stays in your browser.
+Tell it what you like, and it ranks 1,100+ Steam games by how well they fit. Static site, no build step, no sign-up; everything you enter stays in your browser.
 
 ## Files
 

@@ -196,4 +196,14 @@ window.HAND = [
 ["Schedule I",3164500,2025,"11221230131","SC","sim,crime,modern,indie",82],
 ["Session: Skate Sim",861650,2022,"02013113133","S","sport,city,sim,indie",72],
 ["Hellblade: Senua's Sacrifice",414340,2017,"31112100310","S","narrative,horror,fantasy,history",88],
+// Newer than SteamSpy's data: hand-tagged, critic score from Metacritic where known, else 85.
+["007 First Light",3768760,2026,"32211001310","S","stealth,modern,crime",84],
+["Forza Horizon 6",2483190,2026,"02031201333","SCP","racing,motor,driving,nature",90],
+["Grounded 2",2661300,2025,"11131130221","SC","survival,nature",85],
+["EA Sports FC 26",3405690,2025,"02101112233","SCP","sport,football",80],
+["Battlefield 6",2807960,2025,"03212002332","SP","shooter,war,modern",82],
+["Mafia: The Old Country",1941540,2025,"32011102310","S","action,crime,history,driving",80],
+["Forever Ago",1215940,2026,"30120301211","S","narrative,nature,indie",85],
+["Endless Legend 2",3407390,2026,"10311210230","SP","strategy,fantasy",76],
+["RV There Yet?",3949040,2025,"01121201103","SC","action,driving,nature,indie",88],
 ];

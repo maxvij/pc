@@ -643,7 +643,7 @@ function card(r, label) {
       <h3 class="t"><a href="https://store.steampowered.com/app/${g.id}/" target="_blank" rel="noopener">${esc(g.name)}</a></h3>
       <div class="meta">${g.year} · ${g.genre}${g.tags.includes('indie') ? ' · indie' : ''} · ${[...g.modes].map(m => ({ S: 'solo', C: 'co-op', P: 'PvP' })[m]).join(' / ')}</div>
       <ul class="why">${r.why.map(w => `<li class="${w.minus ? 'minus' : w.own ? 'own' : ''}">${w.minus ? '− ' : ''}${esc(w.t)}</li>`).join('')}</ul>
-      <div class="reviews">${g.pct != null ? `<span class="lbl ${g.pct >= 95 && g.n >= 500 ? 'best' : g.pct < 80 ? 'mid' : ''}">${steamLabel(g.pct, g.n)}</span><span>${g.pct}% of ${fmtN(g.n)}</span>` : ''}${g.mc ? `<span class="mc ${g.mc >= 75 ? 'good' : g.mc >= 50 ? 'ok' : 'bad'}" title="Metacritic">${g.mc}</span>` : ''}</div>
+      <div class="reviews">${g.pct != null ? `<span class="lbl ${g.pct >= 95 && g.n >= 500 ? 'best' : g.pct < 80 ? 'mid' : ''}">${steamLabel(g.pct, g.n)}</span><span>${g.pct}% of ${fmtN(g.n)}</span>` : `<span>Too new for review data</span>`}${g.mc ? `<span class="mc ${g.mc >= 75 ? 'good' : g.mc >= 50 ? 'ok' : 'bad'}" title="Metacritic">${g.mc}</span>` : ''}</div>
       <div class="live" data-live="${g.id}">Checking prices…</div>
     </div>
   </article>`;

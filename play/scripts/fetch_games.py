@@ -45,7 +45,8 @@ ids = sorted(cands, key=lambda k: -cands[k])[:LIMIT]
 # Always include the hand-tagged games.
 html = open(f"{ROOT}/hand-tags.js").read()
 hand = [int(x) for x in re.findall(r'^\["[^\n]*?",(\d+),', html, re.M) if int(x)]
-ids = list(dict.fromkeys(hand + ids))
+extra = [int(l.split("#")[0]) for l in open(f"{ROOT}/extra-ids.txt") if l.split("#")[0].strip()] if os.path.exists(f"{ROOT}/extra-ids.txt") else []
+ids = list(dict.fromkeys(hand + extra + ids))
 json.dump(ids, open(f"{CACHE}/ids.json", "w"))
 print("fetching", len(ids), "games", file=sys.stderr, flush=True)
 

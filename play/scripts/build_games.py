@@ -169,6 +169,12 @@ def rating(pos, neg):
     return r - (r - 0.5) * 2 ** (-math.log10(n + 1))
 
 
+def art_of(store, a):
+    """Only the part of the header URL that differs from the default (newer apps use hashed paths)."""
+    img = (store or {}).get("header_image") or ""
+    return "" if not img or re.search(rf"/apps/{a}/header\.jpg", img) else img.split("/apps/")[-1].split("?")[0]
+
+
 def year_of(store):
     m = re.search(r"(19|20)\d\d", ((store or {}).get("release_date") or {}).get("date") or "")
     return int(m.group(0)) if m else None
@@ -185,14 +191,22 @@ def main():
     rows, errs, skipped = [], [], {"missing": 0, "not-game": 0, "adult": 0, "vr": 0}
     for a in ids:
         spy, store = load(f"{CACHE}/spy/{a}.json"), load(f"{CACHE}/store/{a}.json")
-        if not spy or not spy.get("name"):
+        no_spy = not spy or not spy.get("name") or (spy.get("positive", 0) + spy.get("negative", 0)) == 0
+        if no_spy and a in hand and store:
+            # Too new for SteamSpy: hand traits, store art, Metacritic if any; no review numbers.
+            # These never feed the calibration.
+            h = hand[a]
+            mc = (store.get("metacritic") or {}).get("score") or 0
+            rows.append([h[0], a, int(h[2]), h[3], h[4], h[5], int(h[6]), 4.0, art_of(store, a), None, 0, mc, None])
+            continue
+        if no_spy:
             skipped["missing"] += 1; continue
         st = strengths(spy.get("tags"))
         top3 = sorted(st, key=lambda k: -st[k])[:3]
         if (store or {}).get("type") not in (None, "game") or NOT_GAMES & set(top3):
             skipped["not-game"] += 1; continue
         # Drop games that are mainly adult content; plenty of mainstream RPGs carry a Nudity tag.
-        if a not in hand and (any(st.get(t, 0) > .2 for t in ("Hentai", "NSFW")) or top3[0] in ADULT
+        if a not in hand and (any(st.get(t, 0) > .2 for t in ("Hentai", "NSFW")) or (top3 and top3[0] in ADULT)
                               or (st.get("Sexual Content", 0) > .5 and max(st.get("Dating Sim", 0), st.get("Visual Novel", 0)) > .5)):
             skipped["adult"] += 1; continue
         if "VR" in top3 or "VR Only" in st:
@@ -225,10 +239,7 @@ def main():
             name, year, derived, md, tagset = h[0], int(h[2]), h[3], h[4], h[5].split(",")
         if not year:
             continue
-        img = (store or {}).get("header_image") or ""
-        m = re.search(r"/header(_[^.]*)?\.jpg(\?t=\d+)?", img)
-        # store only the bit that differs from the default header URL (hashed paths on newer apps)
-        art = "" if not img or re.search(rf"/apps/{a}/header\.jpg", img) else img.split("/apps/")[-1].split("?")[0]
+        art = art_of(store, a)
         mc = ((store or {}).get("metacritic") or {}).get("score") or 0
         rows.append([name, a, year, derived, md, ",".join(tagset), q, round(math.log10(pos + neg), 2), art,
                      round(100 * pos / (pos + neg)), pos + neg, mc, raw])
