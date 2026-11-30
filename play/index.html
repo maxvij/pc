@@ -315,8 +315,8 @@
   <p class="foot">Data: <a href="https://steamspy.com" target="_blank" rel="noopener">SteamSpy</a>, the Steam store and <a href="https://www.cheapshark.com" target="_blank" rel="noopener">CheapShark</a> (USD). Cover art © the respective publishers. Not affiliated with Valve.</p>
 </section>
 
-<script src="hand-tags.js"></script>
-<script src="games-data.js"></script>
+<script src="hand-tags.js?v=982c528b"></script>
+<script src="games-data.js?v=982c528b"></script>
 <script>
 /* ---------------------------------------------------------------
    Model
@@ -360,7 +360,8 @@ const PRESETS = [
   { id: 'rush',   icon: '⚡', label: 'Adrenaline',      w: { a: 1, z: -1, c: 0.5 } },
   { id: 'cozy',   icon: '🌿', label: 'Cozy',            w: { z: 1, c: -1, b: 0.5 }, horror: -1 },
   { id: 'build',  icon: '🏗️', label: 'Build & tinker',  w: { b: 1, t: 0.5, h: 1 } },
-  { id: 'sim',    icon: '🏁', label: 'Sim racing',      w: { r: 1, a: 0.5, k: 0.5 }, themes: ['motor'] },
+  { id: 'new',    icon: '🆕', label: 'New releases',    w: {}, minYear: 2025, era: 1 },
+  { id: 'sim',    icon: '🏁', label: 'Sim racing',      w: { r: 1, a: 0.5, k: 0.5 }, themes: ['motor'], only: ['racing', 'driving'] },
   { id: 'coop',   icon: '🤝', label: 'Co-op night',     w: { k: 0.5 }, modes: { S: 0, C: 1, P: 0 } },
   { id: 'show',   icon: '✨', label: 'Graphics showcase', w: { g: 1, x: 0.5 }, era: 1 },
 ];
@@ -400,7 +401,7 @@ const store = {
   set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} },
 };
 const zeroW = () => Object.fromEntries(DIMS.map(d => [d.k, 0]));
-const fresh = () => ({ w: zeroW(), modes: { S: 1, C: 1, P: 1 }, horror: 0, era: 0, indie: 0, minrev: 0, themes: [], seeds: [], hidden: [], shown: 12, owned: [], wish: [], libMode: 'mark', preset: null });
+const fresh = () => ({ w: zeroW(), modes: { S: 1, C: 1, P: 1 }, horror: 0, era: 0, indie: 0, minrev: 0, themes: [], seeds: [], hidden: [], shown: 12, owned: [], wish: [], libMode: 'mark', preset: null, only: null, minYear: 0 });
 let state = Object.assign(fresh(), store.get() || {});
 state.seeds = state.seeds.filter(n => byName.has(n));
 const save = () => store.set(state);
@@ -422,6 +423,8 @@ function scoreAll(p) {
   return games.map(g => {
     const why = [], minus = [];
     if (p.horror < 0 && g.tags.includes('horror')) return null;
+    if (p.only && !p.only.some(t => g.tags.includes(t))) return null;
+    if (p.minYear && g.year < p.minYear) return null;
     if (p.minrev && g.pct != null && (g.pct < (p.minrev > 1 ? 95 : 80) || (p.minrev > 1 && g.n < 500))) return null;
     if (p.seeds.includes(g.name)) return null;
     const own = ownedSet.has(g.id), wished = wishSet.has(g.id);
@@ -488,7 +491,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const toggle = (arr, x) => arr.includes(x) ? arr.filter(y => y !== x) : [...arr, x];
 const hue = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
-function changed({ keepPreset } = {}) { if (!keepPreset) state.preset = null; save(); renderForm(); renderList(); }
+function changed({ keepPreset } = {}) { if (!keepPreset) { state.preset = null; state.only = null; state.minYear = 0; } save(); renderForm(); renderList(); }
 
 function activeCount() {
   return DIMS.filter(d => state.w[d.k]).length + state.themes.length + state.seeds.length
@@ -505,7 +508,7 @@ $('presets').addEventListener('click', e => {
   if (state.preset === p.id) { state = Object.assign(fresh(), keepPersonal()); changed(); return; }
   state = Object.assign(fresh(), keepPersonal(), {
     w: { ...zeroW(), ...p.w }, themes: p.themes || [], modes: p.modes || { S: 1, C: 1, P: 1 },
-    horror: p.horror || 0, era: p.era || 0, preset: p.id,
+    horror: p.horror || 0, era: p.era || 0, preset: p.id, only: p.only || null, minYear: p.minYear || 0,
   });
   changed({ keepPreset: true });
   document.getElementById('results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
